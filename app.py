@@ -1,62 +1,42 @@
-import os
+"""
+Suchi OS
 
-VERSION = "0.1"
+Main application entry point.
+"""
 
+from __future__ import annotations
 
-def clear():
-    os.system("cls")
+import sys
 
-
-def banner():
-    print("=" * 60)
-    print("🤖 SUCHI OS")
-    print(f"Version : {VERSION}")
-    print("=" * 60)
-    print("Commands:")
-    print("  hello")
-    print("  who are you")
-    print("  clear")
-    print("  help")
-    print("  exit")
-    print("=" * 60)
+from core.startup import StartupManager
 
 
-def process_command(command):
-    command = command.lower()
+def main() -> int:
+    """
+    Start Suchi OS.
+    """
 
-    if command == "hello":
-        print("\nSuchi: Hello Swyam! 😊")
+    startup = StartupManager()
 
-    elif command == "who are you":
-        print("\nSuchi: I am Suchi, your personal AI assistant.")
+    try:
+        assistant = startup.initialize()
+        assistant.start()
 
-    elif command == "help":
-        banner()
+        input("\nPress ENTER to exit Suchi OS...")
 
-    elif command == "clear":
-        clear()
-        banner()
+        startup.shutdown()
 
-    elif command == "exit":
-        print("\nSuchi: Goodbye Swyam!")
-        return False
+        return 0
 
-    else:
-        print("\nSuchi: Sorry, I don't know that command yet.")
+    except KeyboardInterrupt:
+        print("\nKeyboard Interrupt detected.")
+        startup.shutdown()
+        return 0
 
-    return True
-
-
-def main():
-    clear()
-    banner()
-
-    running = True
-
-    while running:
-        command = input("\nYou > ")
-        running = process_command(command)
+    except Exception as exc:
+        print(f"\nFatal Error: {exc}")
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
